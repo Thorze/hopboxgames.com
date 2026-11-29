@@ -14,10 +14,7 @@
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <style>
-  /*
-   * Page d'accueil de hopboxgames.com.
-   * Pour passer du test fermé à la sortie publique : mettre PUBLIC = true dans le script en bas de page.
-   */
+  /* Page d'accueil de hopboxgames.com. */
   @font-face { font-family: "Lilita One"; src: url("fonts/LilitaOne-Regular.ttf") format("truetype"); font-display: swap; }
   :root {
     --night: #0D1632; --card: #1D2E5C; --card2: #16244B; --ink: #FFFFFF; --muted: #B9C5E6;
@@ -76,20 +73,6 @@
     margin: 0 0 20px; text-align: center;
   }
   .friend strong { font-family: "Lilita One", system-ui, sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--green); }
-  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
-  ol.steps li {
-    counter-increment: s; position: relative; padding: 0 0 22px 54px;
-  }
-  ol.steps li::before {
-    content: counter(s); position: absolute; left: 0; top: -2px; width: 38px; height: 38px; border-radius: 50%;
-    display: grid; place-items: center; font-family: "Lilita One", system-ui, sans-serif; font-size: 20px;
-    background: linear-gradient(var(--gold), var(--gold2)); color: var(--night);
-  }
-  ol.steps li:not(:last-child)::after {
-    content: ""; position: absolute; left: 18px; top: 40px; bottom: 4px; width: 2px; background: rgba(247, 222, 156, 0.35);
-  }
-  .steps h2 { font-size: 20px; margin: 4px 0 4px; }
-  .steps p { margin: 0 0 10px; color: var(--muted); }
   .btn {
     display: inline-block; text-decoration: none; color: #fff; font-family: "Lilita One", system-ui, sans-serif;
     font-size: 18px; letter-spacing: 0.3px; padding: 12px 20px; border-radius: 14px; min-height: 48px;
@@ -98,12 +81,6 @@
   }
   .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1E7A28; }
   .btn.big { display: block; text-align: center; font-size: 22px; padding: 16px 20px; }
-  .wait { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); font-weight: 600; }
-  .note {
-    margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.06);
-    color: var(--muted); font-size: 15px;
-  }
-  .note b { color: #fff; }
 
   /* Ce qu'on trouve dans le jeu */
   .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; max-width: 760px; margin: 28px auto 0; }
@@ -114,6 +91,8 @@
 
   footer { text-align: center; color: var(--muted); font-size: 14px; padding: 28px 0 36px; }
   footer a { color: var(--muted); }
+  .social { margin: 0 0 10px; }
+  .social a { color: var(--gold); font-weight: 600; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -145,37 +124,7 @@
       <strong id="friend-code"></strong>
     </div>
 
-    <!-- Test fermé : les 4 étapes -->
-    <div id="testing">
-      <h1 data-t="test_title">Hop Box est en test fermé</h1>
-      <p class="lead" data-t="test_lead">Le jeu n'est pas encore en accès libre sur le Play Store. Deviens testeur en 4 étapes, c'est gratuit.</p>
-      <ol class="steps">
-        <li>
-          <h2 data-t="s1_title">Rejoins le groupe des testeurs</h2>
-          <p data-t="s1_text">Avec le compte Google de ton téléphone Android.</p>
-          <a class="btn" href="https://groups.google.com/g/hopbox-testeur-android" target="_blank" rel="noopener" data-t="s1_btn">Rejoindre le groupe Google</a>
-        </li>
-        <li>
-          <h2 data-t="s2_title">Accepte le test</h2>
-          <p data-t="s2_text">Sur la page de Google Play, appuie sur « Devenir testeur ».</p>
-          <a class="btn" href="https://play.google.com/apps/testing/com.sautique.game" target="_blank" rel="noopener" data-t="s2_btn">Rejoindre le test</a>
-        </li>
-        <li>
-          <h2 data-t="s3_title">Patiente 5 minutes</h2>
-          <p data-t="s3_text">Google Play met quelques minutes à ouvrir l'accès.</p>
-          <span class="wait">⏳ <span data-t="s3_wait">5 minutes environ</span></span>
-        </li>
-        <li>
-          <h2 data-t="s4_title">Installe et joue</h2>
-          <p data-t="s4_text">Installe Hop Box depuis Google Play, puis ouvre-le.</p>
-          <a class="btn" href="https://play.google.com/store/apps/details?id=com.sautique.game" target="_blank" rel="noopener" data-t="s4_btn">Installer Hop Box</a>
-        </li>
-      </ol>
-      <p class="note" data-t-html="note">Utilise <b>le même compte Google</b> à chaque étape. Si Google Play affiche « introuvable », attends encore un peu puis réessaie. Hop Box n'existe pour l'instant que sur Android.</p>
-    </div>
-
-    <!-- Sortie publique : un seul bouton (PUBLIC = true) -->
-    <div id="public" hidden>
+    <div id="public">
       <h1 data-t="pub_title">Hop Box est sur Google Play</h1>
       <p class="lead" data-t="pub_lead">Gratuit, sans vraie pub, et ça se joue d'une main.</p>
       <a class="btn big" href="https://play.google.com/store/apps/details?id=com.sautique.game" rel="noopener" data-t="pub_btn">Télécharger sur Google Play</a>
@@ -191,39 +140,21 @@
 </main>
 
 <footer class="wrap">
+  <p class="social"><a href="https://www.youtube.com/@HopBoxGames" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.tiktok.com/@hopbox_games" target="_blank" rel="noopener">TikTok</a></p>
   <a href="confidentialite.html" data-t="privacy">Règles de confidentialité</a> ·
   <a href="mailto:contact@hopboxgames.com">contact@hopboxgames.com</a>
 </footer>
 
 <script>
-  // Sortie publique sur le Play Store : passer à true (le test fermé disparaît, il ne reste que le bouton Play Store)
-  const PUBLIC = true;
-
   const T = {
     en: {
       tagline: "Hold, release… perfect!",
       sub: "The one-handed jumping game. Easy… until the tornado shows up.",
-      badge: "Android · in testing",
+      badge: "Free on Android",
       friend: "A friend invited you! Once in the game, add their friend code:",
-      test_title: "Hop Box is in closed testing",
-      test_lead: "The game isn't open to everyone on the Play Store yet. Become a tester in 4 steps, it's free.",
-      s1_title: "Join the testers group",
-      s1_text: "With the Google account of your Android phone.",
-      s1_btn: "Join the Google group",
-      s2_title: "Accept the test",
-      s2_text: "On the Google Play page, tap “Become a tester”.",
-      s2_btn: "Join the test",
-      s3_title: "Wait 5 minutes",
-      s3_text: "Google Play takes a few minutes to open access.",
-      s3_wait: "about 5 minutes",
-      s4_title: "Install and play",
-      s4_text: "Install Hop Box from Google Play, then open it.",
-      s4_btn: "Install Hop Box",
-      note: "Use <b>the same Google account</b> for every step. If Google Play says “not found”, wait a little longer and try again. For now, Hop Box is only on Android.",
       pub_title: "Hop Box is on Google Play",
       pub_lead: "Free, no real ads, and you play it with one hand.",
       pub_btn: "Get it on Google Play",
-      badge_pub: "Free on Android",
       f1_t: "Dead center", f1_p: "The better your aim, the more you score. Chain perfect landings.",
       f2_t: "32 chapters", f2_p: "An adventure with a story and characters to rescue.",
       f3_t: "Duels with friends", f3_p: "The same course for both of you. Best one wins.",
@@ -235,7 +166,6 @@
   const FR = {};
   document.querySelectorAll("[data-t]").forEach(el => FR[el.dataset.t] = el.textContent);
   document.querySelectorAll("[data-t-html]").forEach(el => FR[el.dataset.tHtml] = el.innerHTML);
-  FR.badge_pub = "Gratuit sur Android";
   FR.title = "Hop Box – le jeu de saut à une main";
   T.fr = FR;
 
@@ -244,15 +174,11 @@
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-t]").forEach(el => { if (t[el.dataset.t]) el.textContent = t[el.dataset.t]; });
     document.querySelectorAll("[data-t-html]").forEach(el => { if (t[el.dataset.tHtml]) el.innerHTML = t[el.dataset.tHtml]; });
-    if (PUBLIC) document.getElementById("badge").textContent = t.badge_pub;
     document.querySelectorAll("[data-shot]").forEach(img => img.src = "img/" + lang + "_" + img.dataset.shot + ".webp");
     document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     document.title = t.title;
     try { localStorage.setItem("hb_lang", lang); } catch (e) {}
   }
-
-  document.getElementById("testing").hidden = PUBLIC;
-  document.getElementById("public").hidden = !PUBLIC;
 
   // Lien d'invitation : hopboxgames.com/?ami=K7P3QX (code ami du jeu : 6 caractères, ni 0/O ni 1/I)
   const code = (new URLSearchParams(location.search).get("ami") || "").toUpperCase();
