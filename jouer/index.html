@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Hop Box – démo gratuite dans le navigateur</title>
+  <link rel="canonical" href="https://hopboxgames.com/jouer/">
+  <meta name="description" content="Maintiens appuyé pour sauter de plateforme en plateforme." data-i18n-content="web.description">
+  <meta name="theme-color" content="#FDE2C8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Hop Box">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Hop Box, jeu de saut" data-i18n-label="web.canvas_label"></canvas>
+  <div id="safe-probe"></div>
+
+  <div id="pseudo-dialog" role="dialog" aria-modal="true" aria-labelledby="pseudo-title">
+    <form id="pseudo-form" class="card">
+      <h2 id="pseudo-title"></h2>
+      <p id="pseudo-msg"></p>
+      <input id="pseudo-input" maxlength="16" autocomplete="nickname" autocapitalize="off" spellcheck="false" data-i18n-placeholder="pseudo.hint">
+      <div class="actions">
+        <button type="button" id="pseudo-cancel" class="secondary" data-i18n="common.cancel">Annuler</button>
+        <button type="submit">OK</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="text-dialog" role="dialog" aria-modal="true" aria-labelledby="text-title">
+    <form id="text-form" class="card">
+      <h2 id="text-title"></h2>
+      <p id="text-msg"></p>
+      <input id="text-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="actions">
+        <button type="button" id="text-cancel" class="secondary" data-i18n="common.cancel">Annuler</button>
+        <button type="submit" id="text-ok">OK</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="error-box">
+    <div class="card">
+      <h2 data-i18n="web.error_title">Oups, un problème</h2>
+      <p data-i18n="web.error_msg">Fais une capture d'écran de ce message et envoie-la pour que le bug soit corrigé.</p>
+      <pre id="error-text"></pre>
+      <div class="actions"><button type="button" onclick="location.reload()" data-i18n="web.reload">Recharger</button></div>
+    </div>
+  </div>
+
+  <script src="js/errors.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/gfx.js"></script>
+  <script src="js/scrolllist.js"></script>
+  <script src="js/difficulty.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/platform.js"></script>
+  <script src="js/island.js"></script>
+  <script src="js/space.js"></script>
+  <script src="js/idle.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/ice.js"></script>
+  <script src="js/forest.js"></script>
+  <script src="js/heli.js"></script>
+  <script src="js/voyage.js"></script>
+  <script src="js/ufo.js"></script>
+  <script src="js/whale.js"></script>
+  <script src="js/sealife.js"></script>
+  <script src="js/spacelife.js"></script>
+  <script src="js/chapterambient.js"></script>
+  <script src="js/chapterdata.js"></script>
+  <script src="js/chapterhooks.js"></script>
+  <script src="js/polar.js"></script>
+  <script src="js/nuclear.js"></script>
+  <script src="js/daily.js"></script>
+  <script src="js/fest.js"></script>
+  <script src="js/festui.js"></script>
+  <script src="js/surprise.js"></script>
+  <script src="js/quest.js"></script>
+  <script src="js/questheart.js"></script>
+  <script src="js/energyoffer.js"></script>
+  <script src="js/duel.js"></script>
+  <script src="js/questchallenge.js"></script>
+  <script src="js/overheat.js"></script>
+  <script src="js/energygauge.js"></script>
+  <script src="js/gaugeskins.js"></script>
+  <script src="js/bigjump.js"></script>
+  <script src="js/questtheme.js"></script>
+  <script src="js/chapterheroes.js"></script>
+  <script src="js/mappaths.js"></script>
+  <script src="js/mapart.js"></script>
+  <script src="js/scenelive.js"></script>
+  <script src="js/chapterthemes.js"></script>
+  <script src="js/chapterthemes2.js"></script>
+  <script src="js/chapterthemes3.js"></script>
+  <script src="js/chapterthemes4.js"></script>
+  <script src="js/chapterthemes5.js"></script>
+  <script src="js/chapterbabylone.js"></script>
+  <script src="js/chapterolympe.js"></script>
+  <script src="js/chapterrome.js"></script>
+  <script src="js/chapterchine.js"></script>
+  <script src="js/chapteraztec.js"></script>
+  <script src="js/chapterinca.js"></script>
+  <script src="js/chaptervikings.js"></script>
+  <script src="js/chaptersigns.js"></script>
+  <script src="js/chapterstory.js"></script>
+  <script src="js/storyfx.js"></script>
+  <script src="js/chapters.js"></script>
+  <script src="js/langpicker.js"></script>
+  <script src="js/layercache.js"></script>
+  <script src="js/goldblock.js"></script>
+  <script src="js/perfectfx.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/volcano.js"></script>
+  <script src="js/satellite.js"></script>
+  <script src="js/bats.js"></script>
+  <script src="js/hornets.js"></script>
+  <script src="js/testmenu.js"></script>
+  <script src="js/bonus.js"></script>
+  <script src="js/balloon.js"></script>
+  <script src="js/character.js"></script>
+  <script src="js/specials.js"></script>
+  <script src="js/ads.js"></script>
+  <script src="js/progression.js"></script>
+  <script src="js/menus.js"></script>
+  <script src="js/zoompicker.js"></script>
+  <script src="js/bannerplane.js"></script>
+  <script src="js/homemenu.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/screens.js"></script>
+  <script src="js/duels.js"></script>
+  <script src="js/weekly.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/deathreplay.js"></script>
+  <script src="js/tutorial.js"></script>
+  <script src="js/assist.js"></script>
+  <script src="js/freeenergy.js"></script>
+  <script src="js/ranking.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

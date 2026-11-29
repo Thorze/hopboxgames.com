@@ -81,6 +81,9 @@
   }
   .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1E7A28; }
   .btn.big { display: block; text-align: center; font-size: 22px; padding: 16px 20px; }
+  .btn.demo { margin-top: 14px; font-size: 19px; background: linear-gradient(#FF9A6B, var(--orange)); box-shadow: 0 4px 0 #C4552B, inset 0 2px 0 rgba(255, 255, 255, 0.3); }
+  .btn.demo:active { box-shadow: 0 1px 0 #C4552B; }
+  .demo-note { color: var(--muted); text-align: center; font-size: 15px; margin: 10px 0 0; }
 
   /* Ce qu'on trouve dans le jeu */
   .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; max-width: 760px; margin: 28px auto 0; }
@@ -128,6 +131,8 @@
       <h1 data-t="pub_title">Hop Box est sur Google Play</h1>
       <p class="lead" data-t="pub_lead">Gratuit, sans vraie pub, et ça se joue d'une main.</p>
       <a class="btn big" href="https://play.google.com/store/apps/details?id=com.sautique.game" rel="noopener" data-t="pub_btn">Télécharger sur Google Play</a>
+      <a class="btn big demo" href="jouer/" data-t="demo_btn">▶ Essayer la démo dans le navigateur</a>
+      <p class="demo-note" data-t="demo_note">Le mode libre et tous les imprévus, sans rien installer. Marche aussi sur iPhone.</p>
     </div>
   </section>
 
@@ -155,6 +160,8 @@
       pub_title: "Hop Box is on Google Play",
       pub_lead: "Free, no real ads, and you play it with one hand.",
       pub_btn: "Get it on Google Play",
+      demo_btn: "▶ Try the demo in your browser",
+      demo_note: "Free mode and every surprise, nothing to install. Works on iPhone too.",
       f1_t: "Dead center", f1_p: "The better your aim, the more you score. Chain perfect landings.",
       f2_t: "32 chapters", f2_p: "An adventure with a story and characters to rescue.",
       f3_t: "Duels with friends", f3_p: "The same course for both of you. Best one wins.",
