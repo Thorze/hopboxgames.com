@@ -6,3 +6,4 @@ Page d'accueil de Hop Box, servie par GitHub Pages (fichier `CNAME`).
 - Liens réseaux sociaux dans le pied de page (YouTube, TikTok, Facebook).
 - Lien d'invitation : `https://hopboxgames.com/?ami=CODE` affiche le code ami à ajouter dans le jeu.
 - `confidentialite.html` : règles de confidentialité (adresse à donner dans la Play Console).
+- `googlef3f782b2f7697cd9.html` : validation Google Search Console, ne pas supprimer.
