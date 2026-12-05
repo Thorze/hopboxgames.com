@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hop Box</title>
+<title>Hop Box – le jeu de saut à une main</title>
 <meta name="description" content="Hop Box, le jeu de saut à une main sur Android : maintiens, relâche, atterris pile au centre. Gratuit sur Google Play.">
 <meta name="theme-color" content="#0D1632">
 <meta property="og:title" content="Hop Box">
@@ -14,6 +14,27 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://hopboxgames.com/">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="canonical" href="https://hopboxgames.com/">
+<link rel="alternate" hreflang="fr" href="https://hopboxgames.com/">
+<link rel="alternate" hreflang="en" href="https://hopboxgames.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://hopboxgames.com/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "Hop Box",
+  "description": "Le jeu de saut qui se joue d'une main : maintiens, relâche, atterris pile au centre. 64 chapitres d'aventure, des duels entre amis et des imprévus.",
+  "inLanguage": "fr",
+  "operatingSystem": "ANDROID",
+  "applicationCategory": "GameApplication",
+  "url": "https://hopboxgames.com/",
+  "image": "https://hopboxgames.com/img/partage.jpg",
+  "installUrl": "https://play.google.com/store/apps/details?id=com.sautique.game",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "author": { "@type": "Organization", "name": "Hop Box Games", "url": "https://hopboxgames.com/" }
+}
+</script>
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <style>
@@ -39,11 +60,16 @@
     color: #2E3A59; text-align: center; padding: 28px 0 0; position: relative; overflow: hidden;
   }
   .hero .lang { position: absolute; top: 12px; right: 16px; }
-  .lang button {
-    font: inherit; font-size: 14px; border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  .lang a {
+    font-size: 14px; border-radius: 999px; padding: 4px 10px; text-decoration: none;
     background: rgba(46, 58, 89, 0.12); color: #2E3A59;
   }
-  .lang button[aria-pressed="true"] { background: #2E3A59; color: #fff; }
+  .lang a[aria-current="page"] { background: #2E3A59; color: #fff; }
+  /* Proposée quand la langue du navigateur n'est pas celle de la page */
+  .other-lang {
+    position: absolute; top: 12px; left: 16px; font-size: 14px; font-weight: 600; text-decoration: none;
+    background: #2E3A59; color: #fff; border-radius: 999px; padding: 4px 12px;
+  }
   .logo { width: min(320px, 70vw); height: auto; display: block; margin: 12px auto 4px; }
   .tagline { font-family: "Lilita One", system-ui, sans-serif; font-size: clamp(22px, 5vw, 30px); margin: 4px 0 2px; }
   .sub { margin: 0 auto 18px; max-width: 520px; color: #44506F; }
@@ -105,20 +131,21 @@
 <body>
 
 <header class="hero">
-  <div class="lang" role="group" aria-label="Langue / Language">
-    <button type="button" data-lang="fr" aria-pressed="true">FR</button>
-    <button type="button" data-lang="en" aria-pressed="false">EN</button>
-  </div>
+  <a class="other-lang" id="other-lang" href="en/" hreflang="en" data-t="other_lang" hidden>🇬🇧 English version</a>
+  <nav class="lang" aria-label="Langue / Language">
+    <a href="./" hreflang="fr" lang="fr" data-lang="fr" aria-current="page">FR</a>
+    <a href="en/" hreflang="en" lang="en" data-lang="en">EN</a>
+  </nav>
   <div class="wrap">
     <img class="logo" src="img/logo.webp" width="800" height="577" alt="Hop Box">
     <p class="tagline" data-t="tagline">Maintiens, relâche… parfait !</p>
     <p class="sub" data-t="sub">Le jeu de saut qui se joue d'une main. Facile… jusqu'à la tornade.</p>
     <span class="badge" data-t="badge" id="badge">Gratuit sur Android</span>
-    <div class="shots" aria-hidden="true">
-      <img data-shot="parfait" src="img/fr_parfait.webp" alt="" width="432" height="768">
-      <img data-shot="aventure" src="img/fr_aventure.webp" alt="" width="432" height="768">
-      <img data-shot="duel" src="img/fr_duel.webp" alt="" width="432" height="768">
-      <img data-shot="ovni" src="img/fr_ovni.webp" alt="" width="432" height="768">
+    <div class="shots">
+      <img src="img/fr_parfait.webp" data-alt="alt_parfait" alt="Capture du jeu : le cube atterrit pile au centre du bloc, « Parfait ! »" width="432" height="768">
+      <img src="img/fr_aventure.webp" data-alt="alt_aventure" alt="Capture du jeu : la carte de l'Aventure, 64 chapitres avec une histoire" width="432" height="768">
+      <img src="img/fr_duel.webp" data-alt="alt_duel" alt="Capture du jeu : un duel entre amis sur le même parcours" width="432" height="768">
+      <img src="img/fr_ovni.webp" data-alt="alt_ovni" alt="Capture du jeu : un ovni enlève le cube pendant la partie" width="432" height="768">
     </div>
   </div>
 </header>
@@ -154,40 +181,21 @@
 </footer>
 
 <script>
-  const T = {
-    en: {
-      tagline: "Hold, release… perfect!",
-      sub: "The one-handed jumping game. Easy… until the tornado shows up.",
-      badge: "Free on Android",
-      friend: "A friend invited you! Once in the game, add their friend code:",
-      pub_title: "Hop Box is on Google Play",
-      pub_lead: "Free, no real ads, and you play it with one hand.",
-      pub_btn: "Get it on Google Play",
-      demo_btn: "▶ Try the demo in your browser",
-      demo_note: "Free mode and every surprise, nothing to install. Works on iPhone too.",
-      f1_t: "Dead center", f1_p: "The better your aim, the more you score. Chain perfect landings.",
-      f2_t: "64 chapters", f2_p: "An adventure with a story and characters to rescue.",
-      f3_t: "Duels with friends", f3_p: "The same course for both of you. Best one wins.",
-      f4_t: "Surprises", f4_p: "Tornado, UFO, whale, eagle… it happens.",
-      privacy: "Privacy policy",
-      title: "Hop Box – the one-handed jumping game"
-    }
-  };
-  const FR = {};
-  document.querySelectorAll("[data-t]").forEach(el => FR[el.dataset.t] = el.textContent);
-  document.querySelectorAll("[data-t-html]").forEach(el => FR[el.dataset.tHtml] = el.innerHTML);
-  FR.title = "Hop Box – le jeu de saut à une main";
-  T.fr = FR;
-
-  function setLang(lang) {
-    const t = T[lang] || T.fr;
-    document.documentElement.lang = lang;
-    document.querySelectorAll("[data-t]").forEach(el => { if (t[el.dataset.t]) el.textContent = t[el.dataset.t]; });
-    document.querySelectorAll("[data-t-html]").forEach(el => { if (t[el.dataset.tHtml]) el.innerHTML = t[el.dataset.tHtml]; });
-    document.querySelectorAll("[data-shot]").forEach(img => img.src = "img/" + lang + "_" + img.dataset.shot + ".webp");
-    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-    document.title = t.title;
-    try { localStorage.setItem("hb_lang", lang); } catch (e) {}
+  // Une page par langue : / (français) et /en/ (anglais, fabriquée par sautique/tools/site/page_en.py).
+  const PAGE = document.documentElement.lang;
+  const qs = location.search;
+  const urlFor = l => (l === "en" ? "en/" : "./") + qs;   // relatif à la racine (/en/ a <base href="../">)
+  document.querySelectorAll(".lang a").forEach(a => {
+    a.href = urlFor(a.dataset.lang);
+    a.addEventListener("click", () => { try { localStorage.setItem("hb_lang", a.dataset.lang); } catch (e) {} });
+  });
+  let saved = null;
+  try { saved = localStorage.getItem("hb_lang"); } catch (e) {}
+  const wanted = saved || ((navigator.language || "fr").slice(0, 2).toLowerCase() === "fr" ? "fr" : "en");
+  if (wanted !== PAGE) {
+    // Langue déjà choisie, ou lien partagé (?ami=…, ?src=…) : on y va. Sinon, on la propose seulement.
+    if (saved || qs) location.replace(urlFor(wanted));
+    else { const o = document.getElementById("other-lang"); o.href = urlFor(wanted); o.hidden = false; }
   }
 
   // Lien d'invitation : hopboxgames.com/?ami=K7P3QX (code ami du jeu : 6 caractères, ni 0/O ni 1/I)
@@ -203,12 +211,6 @@
   const origin = /^[a-z0-9_-]{2,20}$/.test(src) ? src : (code ? "invitation" : "site");
   const ref = "utm_source=" + origin + "&utm_medium=" + (origin === "site" ? "bouton" : "site");
   document.getElementById("play").href = "https://play.google.com/store/apps/details?id=com.sautique.game&referrer=" + encodeURIComponent(ref);
-
-  let saved = null;
-  try { saved = localStorage.getItem("hb_lang"); } catch (e) {}
-  const browser = (navigator.language || "fr").slice(0, 2).toLowerCase();
-  setLang(saved || (browser === "fr" ? "fr" : "en"));
-  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 </script>
 </body>
 </html>

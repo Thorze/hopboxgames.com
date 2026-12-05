@@ -5,6 +5,8 @@
 //  - Aventure, Map de la semaine et Duels grisés : les toucher ouvre la fenêtre « La suite sur Google Play ».
 //  - Tous les imprévus arrivent vite : un imprévu à chaque partie dès la 2e, un mortel toutes les 3 parties.
 //  - De temps en temps à la fin d'une partie, la même fenêtre rappelle que le jeu complet est sur Android.
+//  - Sur chaque écran de fin (sauf iPhone), un petit bouton Google Play en haut, entre le menu et les pièces.
+//  - Le pseudo n'est proposé qu'après quelques parties (pas dès la 1re : le joueur découvre d'abord le jeu).
 
 const DEMO_PLAY = 'https://play.google.com/store/apps/details?id=com.sautique.game' +
   '&referrer=utm_source%3Dhopboxgames%26utm_medium%3Ddemo';
@@ -15,18 +17,20 @@ const DEMO_T = {
   fr: {
     locked: 'Sur Google Play',
     title: 'La suite sur Google Play',
-    msg: 'Ici, c\'est la démo : le mode libre et tous les imprévus. L\'appli Android ajoute l\'Aventure (32 chapitres), la Map de la semaine et les Duels entre amis. Gratuit.',
-    msg_ios: 'Ici, c\'est la démo : le mode libre et tous les imprévus. L\'Aventure (32 chapitres), la Map de la semaine et les Duels sont dans l\'appli, qui n\'existe que sur Android.',
+    msg: 'Ici, c\'est la démo : le mode libre et tous les imprévus. L\'appli Android ajoute l\'Aventure (64 chapitres), la Map de la semaine et les Duels entre amis. Gratuit.',
+    msg_ios: 'Ici, c\'est la démo : le mode libre et tous les imprévus. L\'Aventure (64 chapitres), la Map de la semaine et les Duels sont dans l\'appli, qui n\'existe que sur Android.',
     play: 'Télécharger sur Google Play',
+    end_play: '📲 Télécharger le jeu',
     later: 'Continuer la démo',
     ok: 'OK',
   },
   en: {
     locked: 'On Google Play',
     title: 'More on Google Play',
-    msg: 'This is the demo: free mode and every surprise. The Android app adds the Adventure (32 chapters), the Weekly map and Duels with friends. Free.',
-    msg_ios: 'This is the demo: free mode and every surprise. The Adventure (32 chapters), the Weekly map and Duels are in the app, which is only on Android.',
+    msg: 'This is the demo: free mode and every surprise. The Android app adds the Adventure (64 chapters), the Weekly map and Duels with friends. Free.',
+    msg_ios: 'This is the demo: free mode and every surprise. The Adventure (64 chapters), the Weekly map and Duels are in the app, which is only on Android.',
     play: 'Get it on Google Play',
+    end_play: '📲 Get the full game',
     later: 'Keep playing the demo',
     ok: 'OK',
   },
@@ -122,3 +126,42 @@ endGame = function (reason) {
     setTimeout(tryOpen, 1800);
   }
 };
+
+// ---------- Pseudo : pas avant la 5e partie ----------
+// La version web propose de changer le pseudo automatique dès la 1re partie finie ; dans la démo, le joueur
+// découvre d'abord le jeu. Le pseudo automatique compte déjà pour le classement.
+const DEMO_PSEUDO_FROM = 5;
+const demoOfferPseudo = offerPseudoChange;
+offerPseudoChange = function () {
+  let done = 0;
+  try { done = parseInt(localStorage.getItem('hopbox.demo_games') || '0', 10) || 0; } catch (e) { /* ignoré */ }
+  // demo_games est compté juste après (endGame ci-dessus) : done + 1 = la partie qui vient de finir
+  if (done + 1 >= DEMO_PSEUDO_FROM) demoOfferPseudo();
+};
+
+// ---------- Écran de fin : petit bouton Google Play ----------
+(() => {
+  if (DEMO_IOS) return;
+  const css = document.createElement('style');
+  css.textContent = `
+    #demo-end-play { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 18px);
+      z-index: 5; display: none; max-width: calc(100vw - 150px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-decoration: none; color: #fff; font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px;
+      background: linear-gradient(#5FD95A, #2FA63A); box-shadow: 0 3px 0 #1E7A28; text-shadow: 0 1px 1px rgba(0,0,0,0.3); }
+    #demo-end-play.on { display: block; }`;
+  document.head.appendChild(css);
+  const a = document.createElement('a');
+  a.id = 'demo-end-play';
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.href = DEMO_PLAY.replace('utm_medium%3Ddemo', 'utm_medium%3Ddemo_fin');
+  document.body.appendChild(a);
+  a.addEventListener('click', () => { try { Telemetry.track('demo_play', { from: 'end' }); } catch (e) { /* ignoré */ } });
+  for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'])
+    a.addEventListener(ev, (e) => e.stopPropagation());
+  setInterval(() => {
+    const on = state === State.GAME_OVER && !demoIsOpen() && !document.querySelector('#pseudo-dialog.open, #text-dialog.open');
+    if (on) a.textContent = demoTr('end_play');
+    a.classList.toggle('on', on);
+  }, 250);
+})();
