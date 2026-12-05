@@ -8,7 +8,10 @@
 <meta name="theme-color" content="#0D1632">
 <meta property="og:title" content="Hop Box">
 <meta property="og:description" content="Maintiens, saute, atterris pile au centre. Facile… jusqu'à la tornade.">
-<meta property="og:image" content="https://hopboxgames.com/img/icone-512.png">
+<meta property="og:image" content="https://hopboxgames.com/img/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://hopboxgames.com/">
 <meta property="og:type" content="website">
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
@@ -130,7 +133,7 @@
     <div id="public">
       <h1 data-t="pub_title">Hop Box est sur Google Play</h1>
       <p class="lead" data-t="pub_lead">Gratuit, sans vraie pub, et ça se joue d'une main.</p>
-      <a class="btn big" href="https://play.google.com/store/apps/details?id=com.sautique.game" rel="noopener" data-t="pub_btn">Télécharger sur Google Play</a>
+      <a class="btn big" id="play" href="https://play.google.com/store/apps/details?id=com.sautique.game&amp;referrer=utm_source%3Dsite%26utm_medium%3Dbouton" rel="noopener" data-t="pub_btn">Télécharger sur Google Play</a>
       <a class="btn big demo" href="jouer/" data-t="demo_btn">▶ Essayer la démo dans le navigateur</a>
       <p class="demo-note" data-t="demo_note">Le mode libre et tous les imprévus, sans rien installer. Marche aussi sur iPhone.</p>
     </div>
@@ -138,7 +141,7 @@
 
   <section class="features">
     <div class="feat"><div class="ico">🎯</div><h3 data-t="f1_t">Pile au centre</h3><p data-t="f1_p">Plus tu vises juste, plus ça rapporte. Enchaîne les parfaits.</p></div>
-    <div class="feat"><div class="ico">🗺️</div><h3 data-t="f2_t">32 chapitres</h3><p data-t="f2_p">Une aventure avec une histoire et des persos à délivrer.</p></div>
+    <div class="feat"><div class="ico">🗺️</div><h3 data-t="f2_t">64 chapitres</h3><p data-t="f2_p">Une aventure avec une histoire et des persos à délivrer.</p></div>
     <div class="feat"><div class="ico">⚔️</div><h3 data-t="f3_t">Duels entre amis</h3><p data-t="f3_p">Le même parcours pour vous deux. Le meilleur gagne.</p></div>
     <div class="feat"><div class="ico">🌪️</div><h3 data-t="f4_t">Des imprévus</h3><p data-t="f4_p">Tornade, ovni, baleine, aigle… ça arrive.</p></div>
   </section>
@@ -163,7 +166,7 @@
       demo_btn: "▶ Try the demo in your browser",
       demo_note: "Free mode and every surprise, nothing to install. Works on iPhone too.",
       f1_t: "Dead center", f1_p: "The better your aim, the more you score. Chain perfect landings.",
-      f2_t: "32 chapters", f2_p: "An adventure with a story and characters to rescue.",
+      f2_t: "64 chapters", f2_p: "An adventure with a story and characters to rescue.",
       f3_t: "Duels with friends", f3_p: "The same course for both of you. Best one wins.",
       f4_t: "Surprises", f4_p: "Tornado, UFO, whale, eagle… it happens.",
       privacy: "Privacy policy",
@@ -193,6 +196,13 @@
     document.getElementById("friend-code").textContent = code;
     document.getElementById("friend").hidden = false;
   }
+
+  // Origine de la visite, transmise à Google Play (Play Console > Acquisition) :
+  // hopboxgames.com/?src=tiktok, ?src=youtube, ?src=reddit… ; une invitation compte comme « invitation »
+  const src = (new URLSearchParams(location.search).get("src") || "").toLowerCase();
+  const origin = /^[a-z0-9_-]{2,20}$/.test(src) ? src : (code ? "invitation" : "site");
+  const ref = "utm_source=" + origin + "&utm_medium=" + (origin === "site" ? "bouton" : "site");
+  document.getElementById("play").href = "https://play.google.com/store/apps/details?id=com.sautique.game&referrer=" + encodeURIComponent(ref);
 
   let saved = null;
   try { saved = localStorage.getItem("hb_lang"); } catch (e) {}
