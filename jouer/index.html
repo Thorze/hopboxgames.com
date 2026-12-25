@@ -53,6 +53,97 @@
     </div>
   </div>
 
+  <script>
+// Secours de la démo, écrit directement dans index.html par construire.py (il ne peut donc pas manquer), avant tout
+// autre script :
+//  - la démo charge 95 fichiers ; s'il en manque un (mauvaise connexion), elle ne démarre pas. Il est redemandé tout
+//    seul, puis la page se recharge. Si ça échoue encore : un message simple et un bouton, pas de texte technique ;
+//  - les robots (Google et autres) voient la page sans rien envoyer au serveur : ni statistiques, ni erreurs, ni compte.
+(function () {
+  var ua = navigator.userAgent || '';
+  // Un vrai navigateur donne toujours son nom ou son système (Cubot est une marque de téléphones, pas un robot)
+  var robot = /\b(?!cubot\b)\w*bot\b|crawl|spider|slurp|Google|Lighthouse|Headless|facebookexternalhit/i.test(ua) ||
+    !/Chrome|Safari|Firefox|Edg|Android|iPhone|iPad|Windows|Mac OS|Linux|CrOS/.test(ua);
+  if (robot && window.fetch) {
+    var realFetch = window.fetch;
+    window.fetch = function (url, opts) {
+      return /\/api\//.test(String(url)) ? Promise.reject(new TypeError('robot')) : realFetch.call(window, url, opts);
+    };
+  }
+
+  var MAX_RELOADS = 2, WAITS = [500, 2000, 4000];
+  var fr = /^fr/i.test(navigator.language || '');
+  var failed = false, missing = [], box = null;
+
+  function reloads() { var m = /[?&]essai=(\d)/.exec(location.search); return m ? +m[1] : 0; }
+  function address(n) {
+    var q = location.search.replace(/([?&])essai=\d&?/, '$1').replace(/[?&]$/, '');
+    return location.pathname + (n ? q + (q ? '&' : '?') + 'essai=' + n : q) + location.hash;
+  }
+  function show(text, button) {
+    if (!box) {
+      box = document.createElement('div');
+      box.setAttribute('role', 'status');
+      box.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;display:flex;flex-direction:column;' +
+        'align-items:center;justify-content:center;padding:24px;text-align:center;background:#101A38;color:#fff;' +
+        'font:600 18px/1.45 system-ui,sans-serif';
+      document.body.appendChild(box);
+    }
+    box.textContent = '';
+    var p = document.createElement('p');
+    p.style.cssText = 'margin:0;max-width:320px';
+    p.textContent = text;
+    box.appendChild(p);
+    if (!button) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = button;
+    b.style.cssText = 'margin-top:20px;border:0;border-radius:14px;padding:14px 28px;color:#fff;cursor:pointer;' +
+      'font:700 18px system-ui,sans-serif;background:linear-gradient(#5FD95A,#2FA63A);box-shadow:0 4px 0 #1E7A28';
+    b.onclick = function () { if (reloads()) location.replace(address(0)); else location.reload(); };
+    box.appendChild(b);
+  }
+  function giveUp() {
+    show(fr ? 'La démo n\'a pas pu se charger. Vérifie ta connexion, puis réessaie.'
+      : 'The demo could not load. Check your connection, then try again.', fr ? 'Réessayer' : 'Try again');
+  }
+  // Redemande les fichiers manquants sans passer par le cache ; quand ils sont tous là, la page repart
+  function retry(i) {
+    if (i >= WAITS.length) { giveUp(); return; }
+    setTimeout(function () {
+      Promise.all(missing.map(function (src) {
+        return fetch(src, { cache: 'reload' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+      })).then(function () { location.replace(address(reloads() + 1)); }, function () { retry(i + 1); });
+    }, WAITS[i]);
+  }
+  function recover() {
+    if (reloads() >= MAX_RELOADS || !window.fetch || !window.Promise) giveUp();
+    else retry(0);
+  }
+  window.demoFailed = function (src) {
+    if (src) missing.push(src);
+    if (failed) return;
+    failed = true;
+    if (robot) return;
+    show(fr ? 'Chargement…' : 'Loading…');
+    // Les autres fichiers finissent d'abord d'arriver : ils serviront au prochain essai
+    if (document.readyState === 'complete') recover(); else window.addEventListener('load', recover);
+  };
+
+  window.addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'SCRIPT') { window.demoFailed(e.target.src); return; }
+    // Erreurs qui découlent du fichier manquant : ni affichées (errors.js), ni envoyées (telemetry.js)
+    if (failed) e.stopImmediatePropagation();
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    if (failed) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  // Appelé par demo.js quand tout est lu : le compte des essais repart de zéro (pas avant, sinon rechargement sans fin)
+  window.demoStarted = function () {
+    if (!failed && reloads() && window.history.replaceState) history.replaceState(null, '', address(0));
+  };
+})();
+  </script>
   <script src="js/errors.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/gfx.js"></script>

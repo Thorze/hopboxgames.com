@@ -37,6 +37,14 @@ const DEMO_T = {
 };
 function demoTr(key) { return (DEMO_T[I18n.lang] || DEMO_T.en)[key]; }
 
+// Connexion coupée pendant la lecture des textes : aucun fichier de langue, la démo afficherait des codes (secours.js)
+const demoLoadLangs = I18n.loadAll;
+I18n.loadAll = async function () {
+  await demoLoadLangs.call(I18n);
+  if (!Object.values(I18n.files).some(Boolean)) { if (window.demoFailed) window.demoFailed('lang/fr.json'); }
+  else if (window.demoStarted) window.demoStarted();
+};
+
 // ---------- Fenêtre « La suite sur Google Play » ----------
 (() => {
   const css = document.createElement('style');
