@@ -156,20 +156,24 @@ offerPseudoChange = function () {
       z-index: 5; display: none; max-width: calc(100vw - 150px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       text-decoration: none; color: #fff; font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px;
       background: linear-gradient(#5FD95A, #2FA63A); box-shadow: 0 3px 0 #1E7A28; text-shadow: 0 1px 1px rgba(0,0,0,0.3); }
-    #demo-end-play.on { display: block; }`;
+    #demo-end-play.on { display: block; }
+    /* Téléphone couché : dans la marge de droite, pour ne pas cacher le titre du panneau */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #demo-end-play { left: calc(50% + 31vh + 10px); right: 10px; transform: none; max-width: none; text-align: center; } }`;
   document.head.appendChild(css);
   const a = document.createElement('a');
   a.id = 'demo-end-play';
   a.target = '_blank';
   a.rel = 'noopener';
-  a.href = DEMO_PLAY.replace('utm_medium%3Ddemo', 'utm_medium%3Ddemo_fin');
+  const store = DEMO_PLAY.replace('utm_medium%3Ddemo', 'utm_medium%3Ddemo_fin');
+  a.href = store;
   document.body.appendChild(a);
   a.addEventListener('click', () => { try { Telemetry.track('demo_play', { from: 'end' }); } catch (e) { /* ignoré */ } });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'])
     a.addEventListener(ev, (e) => e.stopPropagation());
   setInterval(() => {
-    const on = state === State.GAME_OVER && !demoIsOpen() && !document.querySelector('#pseudo-dialog.open, #text-dialog.open');
-    if (on) a.textContent = demoTr('end_play');
+    const on = (state === State.GAME_OVER || (state === State.DUEL_END && defi)) && !demoIsOpen() && !document.querySelector('#pseudo-dialog.open, #text-dialog.open');
+    if (on) { a.textContent = demoTr('end_play'); a.href = defiStoreUrl(store); }
     a.classList.toggle('on', on);
   }, 250);
 })();
