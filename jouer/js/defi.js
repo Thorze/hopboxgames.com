@@ -1,6 +1,6 @@
 'use strict';
 // « Défi par lien » de la démo (tools/demo_web/construire.py le charge juste après demo.js).
-//  - Le lien contient tout : …/jouer/#defi=GRAINE.SCORE.CODE.PSEUDO. Rien n'est enregistré sur le serveur, et ce qui
+//  - Le lien contient tout (map, score, code ami, pseudo), en code illisible : …/jouer/#defi=CODE. Rien n'est enregistré sur le serveur, et ce qui
 //    suit le # n'est jamais envoyé à un serveur par le navigateur.
 //  - La graine donne exactement la même suite de blocs à tout le monde, dans l'appli comme ici (Duel.block).
 //  - Le score du lien n'est qu'un défi entre amis : il n'entre dans aucun classement.
@@ -12,19 +12,19 @@ const DEFI_URL = 'https://hopboxgames.com/jouer/';
 const DEFI_MAX_SEED = 999999, DEFI_MAX_SCORE = 9999, DEFI_NAME_MAX = 16;
 
 const DEFI_T = {
-  fr: { tile: 'Défi par lien', desc: 'Joue, puis défie un ami', someone: 'Un ami', beat: 'Score à battre : {n}', same: 'Les mêmes blocs pour vous deux.', how: 'Garde le doigt appuyé, lâche pour sauter.', send: 'Défier un ami', back: 'Renvoyer le défi', msg: 'J\'ai fait {n} sur Hop Box. Mêmes blocs pour toi, tu fais mieux ? 😏', copied: 'Lien copié !' },
-  en: { tile: 'Link challenge', desc: 'Play, then dare a friend', someone: 'A friend', beat: 'Score to beat: {n}', same: 'Same blocks for both of you.', how: 'Hold to charge, let go to jump.', send: 'Challenge a friend', back: 'Send it back', msg: 'I scored {n} on Hop Box. Same blocks for you, can you beat it? 😏', copied: 'Link copied!' },
-  de: { tile: 'Link-Duell', desc: 'Spiel und fordere Freunde heraus', someone: 'Jemand', beat: 'Zu schlagen: {n}', same: 'Gleiche Blöcke für euch beide.', how: 'Halten zum Aufladen, loslassen zum Springen.', send: 'Freund herausfordern', back: 'Revanche fordern', msg: 'Ich habe {n} Punkte in Hop Box. Gleiche Blöcke für dich, schaffst du mehr? 😏', copied: 'Link kopiert!' },
-  es: { tile: 'Reto por enlace', desc: 'Juega y reta a un amigo', someone: 'Alguien', beat: 'Puntos a superar: {n}', same: 'Los mismos bloques para los dos.', how: 'Mantén pulsado y suelta para saltar.', send: 'Retar a un amigo', back: 'Devolver el reto', msg: 'He hecho {n} en Hop Box. Mismos bloques para ti, ¿me superas? 😏', copied: '¡Enlace copiado!' },
-  it: { tile: 'Sfida via link', desc: 'Gioca e sfida un amico', someone: 'Qualcuno', beat: 'Punteggio da battere: {n}', same: 'Gli stessi blocchi per entrambi.', how: 'Tieni premuto, rilascia per saltare.', send: 'Sfida un amico', back: 'Rilancia la sfida', msg: 'Ho fatto {n} su Hop Box. Stessi blocchi per te, fai di meglio? 😏', copied: 'Link copiato!' },
-  pt: { tile: 'Desafio por link', desc: 'Jogue e desafie um amigo', someone: 'Alguém', beat: 'Pontos a bater: {n}', same: 'Os mesmos blocos para os dois.', how: 'Segure e solte para pular.', send: 'Desafiar um amigo', back: 'Devolver o desafio', msg: 'Fiz {n} no Hop Box. Mesmos blocos para você, consegue mais? 😏', copied: 'Link copiado!' },
-  pl: { tile: 'Wyzwanie z linku', desc: 'Zagraj i rzuć wyzwanie', someone: 'Ktoś', beat: 'Wynik do pobicia: {n}', same: 'Te same bloki dla was obojga.', how: 'Przytrzymaj, puść, aby skoczyć.', send: 'Rzuć wyzwanie', back: 'Odeślij wyzwanie', msg: 'Mam {n} pkt w Hop Box. Te same bloki dla ciebie, pobijesz mnie? 😏', copied: 'Link skopiowany!' },
-  tr: { tile: 'Linkle meydan oku', desc: 'Oyna, arkadaşına meydan oku', someone: 'Biri', beat: 'Geçilecek skor: {n}', same: 'İkiniz için de aynı bloklar.', how: 'Basılı tut, zıplamak için bırak.', send: 'Arkadaşına meydan oku', back: 'Geri meydan oku', msg: 'Hop Box\'ta {n} yaptım. Aynı bloklar sende, geçebilir misin? 😏', copied: 'Link kopyalandı!' },
-  ru: { tile: 'Вызов по ссылке', desc: 'Сыграй и брось вызов другу', someone: 'Кто-то', beat: 'Нужно побить: {n}', same: 'Одинаковые блоки для вас обоих.', how: 'Удерживай палец, отпусти для прыжка.', send: 'Бросить вызов другу', back: 'Ответный вызов', msg: 'Мой счёт в Hop Box: {n}. Блоки те же, сможешь больше? 😏', copied: 'Ссылка скопирована!' },
-  id: { tile: 'Tantangan lewat link', desc: 'Main, lalu tantang teman', someone: 'Seseorang', beat: 'Skor yang harus dikalahkan: {n}', same: 'Balok yang sama untuk kalian berdua.', how: 'Tahan, lalu lepas untuk melompat.', send: 'Tantang teman', back: 'Balas tantangan', msg: 'Skorku {n} di Hop Box. Baloknya sama, bisa lebih tinggi? 😏', copied: 'Link disalin!' },
-  ja: { tile: 'リンクで対戦', desc: '遊んで友だちに挑戦', someone: '友だち', beat: '目標スコア：{n}', same: '二人とも同じブロック。', how: '長押しして、離すとジャンプ。', send: '友だちに挑戦', back: '挑戦を返す', msg: 'Hop Boxで{n}点！同じブロックで勝てる？😏', copied: 'リンクをコピーしました！' },
-  ko: { tile: '링크 대결', desc: '플레이하고 친구에게 도전', someone: '친구', beat: '목표 점수: {n}', same: '둘 다 같은 블록이에요.', how: '길게 누르고, 떼면 점프!', send: '친구에게 도전', back: '도전 돌려주기', msg: 'Hop Box에서 {n}점! 같은 블록인데 이길 수 있어? 😏', copied: '링크를 복사했어요!' },
-  zh: { tile: '链接挑战', desc: '先玩一局，再挑战好友', someone: '好友', beat: '目标分数：{n}', same: '你们的方块完全一样。', how: '按住蓄力，松开跳跃。', send: '挑战好友', back: '回敬挑战', msg: '我在 Hop Box 得了 {n} 分。方块一样，你能超过我吗？😏', copied: '链接已复制！' },
+  fr: { bad: "Ce lien de défi ne marche pas. Demandes-en un autre !", tile: 'Défi par lien', desc: 'Joue, puis défie un ami', someone: 'Un ami', beat: 'Score à battre : {n}', same: 'Les mêmes blocs pour vous deux.', how: 'Garde le doigt appuyé, lâche pour sauter.', send: 'Défier un ami', back: 'Renvoyer le défi', msg: 'J\'ai fait {n} sur Hop Box. Mêmes blocs pour toi, tu fais mieux ? 😏', copied: 'Lien copié !' },
+  en: { bad: "This challenge link doesn't work. Ask for a new one!", tile: 'Link challenge', desc: 'Play, then dare a friend', someone: 'A friend', beat: 'Score to beat: {n}', same: 'Same blocks for both of you.', how: 'Hold to charge, let go to jump.', send: 'Challenge a friend', back: 'Send it back', msg: 'I scored {n} on Hop Box. Same blocks for you, can you beat it? 😏', copied: 'Link copied!' },
+  de: { bad: "Dieser Link funktioniert nicht. Bitte um einen neuen!", tile: 'Link-Duell', desc: 'Spiel und fordere Freunde heraus', someone: 'Jemand', beat: 'Zu schlagen: {n}', same: 'Gleiche Blöcke für euch beide.', how: 'Halten zum Aufladen, loslassen zum Springen.', send: 'Freund herausfordern', back: 'Revanche fordern', msg: 'Ich habe {n} Punkte in Hop Box. Gleiche Blöcke für dich, schaffst du mehr? 😏', copied: 'Link kopiert!' },
+  es: { bad: "Este enlace de reto no funciona. ¡Pide otro!", tile: 'Reto por enlace', desc: 'Juega y reta a un amigo', someone: 'Alguien', beat: 'Puntos a superar: {n}', same: 'Los mismos bloques para los dos.', how: 'Mantén pulsado y suelta para saltar.', send: 'Retar a un amigo', back: 'Devolver el reto', msg: 'He hecho {n} en Hop Box. Mismos bloques para ti, ¿me superas? 😏', copied: '¡Enlace copiado!' },
+  it: { bad: "Questo link di sfida non funziona. Chiedine un altro!", tile: 'Sfida via link', desc: 'Gioca e sfida un amico', someone: 'Qualcuno', beat: 'Punteggio da battere: {n}', same: 'Gli stessi blocchi per entrambi.', how: 'Tieni premuto, rilascia per saltare.', send: 'Sfida un amico', back: 'Rilancia la sfida', msg: 'Ho fatto {n} su Hop Box. Stessi blocchi per te, fai di meglio? 😏', copied: 'Link copiato!' },
+  pt: { bad: "Este link de desafio não funciona. Peça outro!", tile: 'Desafio por link', desc: 'Jogue e desafie um amigo', someone: 'Alguém', beat: 'Pontos a bater: {n}', same: 'Os mesmos blocos para os dois.', how: 'Segure e solte para pular.', send: 'Desafiar um amigo', back: 'Devolver o desafio', msg: 'Fiz {n} no Hop Box. Mesmos blocos para você, consegue mais? 😏', copied: 'Link copiado!' },
+  pl: { bad: "Ten link nie działa. Poproś o nowy!", tile: 'Wyzwanie z linku', desc: 'Zagraj i rzuć wyzwanie', someone: 'Ktoś', beat: 'Wynik do pobicia: {n}', same: 'Te same bloki dla was obojga.', how: 'Przytrzymaj, puść, aby skoczyć.', send: 'Rzuć wyzwanie', back: 'Odeślij wyzwanie', msg: 'Mam {n} pkt w Hop Box. Te same bloki dla ciebie, pobijesz mnie? 😏', copied: 'Link skopiowany!' },
+  tr: { bad: "Bu meydan okuma linki çalışmıyor. Yenisini iste!", tile: 'Linkle meydan oku', desc: 'Oyna, arkadaşına meydan oku', someone: 'Biri', beat: 'Geçilecek skor: {n}', same: 'İkiniz için de aynı bloklar.', how: 'Basılı tut, zıplamak için bırak.', send: 'Arkadaşına meydan oku', back: 'Geri meydan oku', msg: 'Hop Box\'ta {n} yaptım. Aynı bloklar sende, geçebilir misin? 😏', copied: 'Link kopyalandı!' },
+  ru: { bad: "Эта ссылка не работает. Попроси новую!", tile: 'Вызов по ссылке', desc: 'Сыграй и брось вызов другу', someone: 'Кто-то', beat: 'Нужно побить: {n}', same: 'Одинаковые блоки для вас обоих.', how: 'Удерживай палец, отпусти для прыжка.', send: 'Бросить вызов другу', back: 'Ответный вызов', msg: 'Мой счёт в Hop Box: {n}. Блоки те же, сможешь больше? 😏', copied: 'Ссылка скопирована!' },
+  id: { bad: "Link tantangan ini tidak berfungsi. Minta yang baru!", tile: 'Tantangan lewat link', desc: 'Main, lalu tantang teman', someone: 'Seseorang', beat: 'Skor yang harus dikalahkan: {n}', same: 'Balok yang sama untuk kalian berdua.', how: 'Tahan, lalu lepas untuk melompat.', send: 'Tantang teman', back: 'Balas tantangan', msg: 'Skorku {n} di Hop Box. Baloknya sama, bisa lebih tinggi? 😏', copied: 'Link disalin!' },
+  ja: { bad: "このリンクは使えません。新しいリンクをもらってね！", tile: 'リンクで対戦', desc: '遊んで友だちに挑戦', someone: '友だち', beat: '目標スコア：{n}', same: '二人とも同じブロック。', how: '長押しして、離すとジャンプ。', send: '友だちに挑戦', back: '挑戦を返す', msg: 'Hop Boxで{n}点！同じブロックで勝てる？😏', copied: 'リンクをコピーしました！' },
+  ko: { bad: "이 대결 링크는 쓸 수 없어요. 새 링크를 받아 보세요!", tile: '링크 대결', desc: '플레이하고 친구에게 도전', someone: '친구', beat: '목표 점수: {n}', same: '둘 다 같은 블록이에요.', how: '길게 누르고, 떼면 점프!', send: '친구에게 도전', back: '도전 돌려주기', msg: 'Hop Box에서 {n}점! 같은 블록인데 이길 수 있어? 😏', copied: '링크를 복사했어요!' },
+  zh: { bad: "这个挑战链接无效，请朋友重新发一个！", tile: '链接挑战', desc: '先玩一局，再挑战好友', someone: '好友', beat: '目标分数：{n}', same: '你们的方块完全一样。', how: '按住蓄力，松开跳跃。', send: '挑战好友', back: '回敬挑战', msg: '我在 Hop Box 得了 {n} 分。方块一样，你能超过我吗？😏', copied: '链接已复制！' },
 };
 function defiTr(key, n) {
   const t = (DEFI_T[I18n.lang] || DEFI_T.en)[key] || DEFI_T.en[key];
@@ -37,18 +37,52 @@ function defiCleanName(s) {
   const t = String(s || '').replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/\s+/g, ' ').trim();
   return [...t].slice(0, DEFI_NAME_MAX).join('');
 }
+// Le contenu du lien est illisible et contrôlé (4 octets de contrôle, puis le reste brouillé à partir d'eux) : un score
+// changé à la main fait refuser le lien. Même calcul dans core/ChallengeCode.kt, à changer ensemble. Ce fichier est
+// public : cela arrête les petits malins, pas quelqu'un qui sait programmer.
+const DEFI_SALT = 0x5EED1E57, DEFI_KEY = 0x2B0C5A71;
+function defiChecksum(data) {
+  let h = DEFI_SALT;
+  for (const b of data) h = Math.imul(h ^ b, 16777619);
+  h = Math.imul(h ^ (h >>> 16), -2048144789);
+  h = Math.imul(h ^ (h >>> 13), -1028477387);
+  return h ^ (h >>> 16);
+}
+/** Brouille, ou remet en clair : la même opération dans les deux sens. */
+function defiScramble(data, check) {
+  let x = (check ^ DEFI_KEY) || DEFI_KEY;
+  return data.map((b) => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (b ^ (x >>> 8)) & 255; });
+}
+function defiEncode(seed, score, code, name) {
+  const ascii = [...code].map((c) => c.charCodeAt(0));
+  const data = [code.length, seed >> 16, (seed >> 8) & 255, seed & 255, score >> 8, score & 255, ...ascii, ...new TextEncoder().encode(name)];
+  const k = defiChecksum(data);
+  const bytes = [k >>> 24, (k >>> 16) & 255, (k >>> 8) & 255, k & 255, ...defiScramble(data, k)];
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+/** Le défi d'un lien ; null si l'adresse n'en contient pas, false si le lien est abîmé ou modifié. */
 function defiParse(hash) {
-  const m = /^#defi=(\d{1,6})\.(\d{1,4})\.([A-HJ-NP-Z2-9]{6}|-)(?:\.(.*))?$/.exec(hash || '');
+  const m = /^#defi=(.*)$/.exec(hash || '');
   if (!m) return null;
-  const seed = +m[1], score = +m[2];
-  if (seed < 1 || seed > DEFI_MAX_SEED || score < 1 || score > DEFI_MAX_SCORE) return null;
-  let name = '';
-  try { name = decodeURIComponent(m[4] || ''); } catch (e) { /* pseudo abîmé en route : « Un ami » */ }
-  return { seed, score, code: m[3] === '-' ? '' : m[3], name: defiCleanName(name) };
+  try {
+    if (!/^[\w-]{14,120}$/.test(m[1])) return false;
+    const bytes = [...atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))].map((c) => c.charCodeAt(0));
+    const k = (bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3];
+    const data = defiScramble(bytes.slice(4), k);
+    if (defiChecksum(data) !== k) return false;
+    const at = 6 + data[0];
+    const seed = (data[1] << 16) | (data[2] << 8) | data[3], score = (data[4] << 8) | data[5];
+    const code = String.fromCharCode(...data.slice(6, at));
+    const name = new TextDecoder().decode(new Uint8Array(data.slice(at)));
+    if (seed < 1 || seed > DEFI_MAX_SEED || score < 1 || score > DEFI_MAX_SCORE || !/^([A-HJ-NP-Z2-9]{6})?$/.test(code)) return false;
+    // Refait à l'identique : refuse aussi un dernier caractère changé que la base 64 ignore
+    if (defiEncode(seed, score, code, name) !== m[1]) return false;
+    return { seed, score, code, name: defiCleanName(name) };
+  } catch (e) { return false; }
 }
 function defiLink(seed, score) {
-  const code = /^[A-HJ-NP-Z2-9]{6}$/.test(myCode()) ? myCode() : '-';
-  return `${DEFI_URL}#defi=${seed}.${Math.min(score, DEFI_MAX_SCORE)}.${code}.${encodeURIComponent(defiCleanName(profile.pseudo))}`;
+  const code = /^[A-HJ-NP-Z2-9]{6}$/.test(myCode()) ? myCode() : '';
+  return `${DEFI_URL}#defi=${defiEncode(seed, Math.min(score, DEFI_MAX_SCORE), code, defiCleanName(profile.pseudo))}`;
 }
 
 // ---------- La partie ----------
@@ -181,7 +215,7 @@ drawHomeTile = function (canvas, r, scene, title, desc0, u, badge0, lockable, ac
   const $ = (id) => document.getElementById(id);
   $('defi-go').addEventListener('click', () => {
     box.classList.remove('open');
-    if (!waiting) return;
+    if (!waiting || waiting === 'bad') { waiting = null; return; }
     defiTrack('link_accept');
     defiStart(waiting);
     waiting = null;
@@ -192,6 +226,14 @@ drawHomeTile = function (canvas, r, scene, title, desc0, u, badge0, lockable, ac
     // ou la partie en cours ; un écran de fin, lui, laisse la place
     const free = state === State.READY || state === State.DUEL_END || state === State.GAME_OVER;
     if (!free || !(time > 0.3)) { setTimeout(show, 150); return; }
+    const bad = waiting === 'bad';
+    for (const id of ['defi-beat', 'defi-same', 'defi-how']) $(id).style.display = bad ? 'none' : '';
+    if (bad) {
+      $('defi-title').textContent = defiTr('bad');
+      $('defi-go').textContent = 'OK';
+      box.classList.add('open');
+      return;
+    }
     $('defi-title').textContent = tr('duel.received', { name: waiting.name || defiTr('someone') });
     $('defi-beat').textContent = defiTr('beat', waiting.score);
     $('defi-same').textContent = defiTr('same');
@@ -201,9 +243,9 @@ drawHomeTile = function (canvas, r, scene, title, desc0, u, badge0, lockable, ac
   }
   function arrive() {
     const d = defiParse(location.hash);
-    if (!d) return;
-    if (!waiting) defiTrack('link_open');
-    waiting = d;
+    if (d === null) return;
+    if (d && !waiting) defiTrack('link_open');
+    waiting = d || 'bad';
     show();
   }
   window.addEventListener('hashchange', arrive);
